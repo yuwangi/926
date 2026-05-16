@@ -1,0 +1,522 @@
+/* Modern UI Variables */
+:root {
+  --primary-color: #4e54c8;
+  --secondary-color: #8f94fb;
+  --bg-color: #f4f7f6;
+  --card-bg: #ffffff;
+  --text-color: #333;
+  --sidebar-w: 220px;
+  --header-h: 60px;
+  --shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+body {
+  background: var(--bg-color);
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  color: var(--text-color);
+}
+
+/* Global UI Enhancements */
+.layui-body {
+  background-color: #f8fafc; /* Softer background */
+}
+
+/* Modern Card Styles */
+.layui-card {
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+  border: 1px solid rgba(0,0,0,0.02);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  overflow: hidden;
+}
+.layui-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+}
+.layui-card-header {
+  border-bottom: 1px solid #f1f5f9;
+  font-weight: 700;
+  font-size: 16px;
+  color: #334155;
+  padding: 0 24px;
+  height: 56px;
+  line-height: 56px;
+}
+.layui-card-body {
+  padding: 24px;
+}
+
+/* Modern Table Styles */
+.layui-table-view {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+}
+.layui-table-header {
+  border-width: 0;
+  background-color: #f8fafc;
+}
+.layui-table thead tr {
+  background-color: #f8fafc;
+}
+.layui-table th {
+  font-weight: 600;
+  color: #475569;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 12px 15px;
+}
+.layui-table td {
+  color: #334155;
+  border-bottom: 1px solid #f1f5f9;
+  padding: 12px 15px;
+}
+.layui-table-hover {
+  background-color: #f8fafc !important;
+}
+
+/* Modern Form Elements */
+/* Modern Button Styles - Global Override */
+.layui-btn {
+  height: 38px;
+  line-height: 38px;
+  border-radius: 8px; /* Softer rounded corners */
+  font-weight: 500;
+  font-size: 14px;
+  padding: 0 20px;
+  box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11), 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: all 0.25s ease;
+  border: none;
+  letter-spacing: 0.3px;
+}
+
+/* Primary Button (Blue/Purple Gradient) */
+.layui-btn, .layui-btn-primary:hover {
+  background: linear-gradient(135deg, #4e54c8, #8f94fb);
+  color: #fff;
+}
+
+.layui-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 14px rgba(50, 50, 93, 0.1), 0 3px 6px rgba(0, 0, 0, 0.08);
+  opacity: 1; /* Override default opacity change */
+  filter: brightness(110%);
+}
+
+.layui-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Dangerous Action (Red) */
+.layui-btn-danger {
+  background: linear-gradient(135deg, #ff416c, #ff4b2b) !important;
+}
+
+/* Normal/Info Action (Cyan/Blue) */
+.layui-btn-normal {
+  background: linear-gradient(135deg, #00b09b, #96c93d) !important; /* Greenish/Teal modern look */
+  /* Or stick to Blue: background: linear-gradient(135deg, #2193b0, #6dd5ed) !important; */
+  background: linear-gradient(135deg, #3a7bd5, #00d2ff) !important;
+}
+
+/* Warning Action (Orange) */
+.layui-btn-warm {
+  background: linear-gradient(135deg, #f12711, #f5af19) !important;
+}
+
+/* Disabled State */
+.layui-btn-disabled, .layui-btn-disabled:active, .layui-btn-disabled:hover {
+  background: #e2e8f0 !important;
+  color: #94a3b8 !important;
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Small Buttons */
+.layui-btn-xs {
+  height: 26px;
+  line-height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+.layui-btn-sm {
+  height: 32px;
+  line-height: 32px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+/* Inputs & Form Elements Overhaul */
+.layui-input, .layui-textarea, .layui-select {
+  height: 40px; /* Taller comfortable inputs */
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background-color: #fff !important;
+  color: #000 !important; /* Black text */
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  padding-left: 14px; /* Better spacing */
+}
+
+.layui-input:hover, .layui-textarea:hover, .layui-select:hover {
+  border-color: #cbd5e1;
+}
+
+.layui-input:focus, .layui-textarea:focus, .layui-select:focus {
+  border-color: #818cf8 !important; /* Indigo-400 */
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2) !important; /* Focus ring */
+  outline: none;
+}
+
+/* Fix Placeholder Color */
+.layui-input::-webkit-input-placeholder { color: #94a3b8; }
+.layui-input::-moz-placeholder { color: #94a3b8; }
+.layui-input:-ms-input-placeholder { color: #94a3b8; }
+
+/* Checkbox & Radio Modernization */
+.layui-form-checked[lay-skin=primary] i {
+  border-color: #4e54c8 !important;
+  background-color: #4e54c8 !important;
+  color: #fff;
+}
+.layui-form-radio>i:hover, .layui-form-radioed>i {
+  color: #4e54c8 !important;
+}
+
+/* Status Badges */
+.layui-badge {
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-weight: 500;
+} 
+
+/* Sidebar Modernization */
+.layui-layout-admin .layui-side {
+  background: #1e293b !important; /* Slate 800 */
+  box-shadow: 4px 0 25px rgba(0,0,0,0.05);
+}
+.layui-layout-admin .layui-logo {
+  background-color: #0f172a !important; /* Slate 900 */
+  color: #fff;
+  font-weight: 800;
+  box-shadow: none;
+  font-size: 20px;
+  letter-spacing: 0.5px;
+}
+.layui-nav-tree .layui-nav-item a {
+  height: 50px;
+  line-height: 50px;
+  border-radius: 8px;
+  margin: 4px 10px;
+  color: #cbd5e1 !important; /* Slate 300 */
+}
+.layui-nav-tree .layui-nav-item a:hover {
+  background-color: rgba(255,255,255,0.05);
+  color: #fff !important;
+}
+.layui-nav-tree .layui-nav-child dd.layui-this, 
+.layui-nav-tree .layui-this, 
+.layui-nav-tree .layui-this>a, 
+.layui-nav-tree .layui-nav-child dd.layui-this a {
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 15px rgba(78, 84, 200, 0.3);
+}
+
+/* Header Modernization */
+.layui-layout-admin .layui-header {
+  background-color: #fff;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+  border-bottom: 1px solid #f1f5f9;
+  z-index: 999;
+}
+.layui-layout-admin .layui-header a, 
+.layui-layout-admin .layui-header a cite {
+  color: #334155;
+  font-weight: 500;
+}
+
+/* Login Page Modernization */
+.modern-login-bg {
+  /* Light Theme Background - "New Creation Journey" */
+  background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%); 
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle light orbs for the light theme */
+.modern-login-bg::before, .modern-login-bg::after {
+  content: '';
+  position: absolute;
+  width: 800px;
+  height: 800px;
+  border-radius: 50%;
+  filter: blur(120px);
+  z-index: 0;
+  opacity: 0.6;
+  animation: floatOrb 25s infinite ease-in-out;
+}
+.modern-login-bg::before {
+  background: #e0c3fc; /* Light purple accent */
+  top: -300px;
+  left: -300px;
+}
+.modern-login-bg::after {
+  background: #8ec5fc; /* Light blue accent */
+  bottom: -300px;
+  right: -300px;
+  animation-delay: -12s;
+}
+
+@keyframes floatOrb {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(60px, 60px); }
+}
+
+.modern-login-box {
+  /* "Keep it Black" - Dark Premium Glass Card */
+  background: rgba(15, 23, 42, 0.85); /* Deep dark base */
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 
+    0 25px 50px -12px rgba(0, 0, 0, 0.25), 
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    
+  padding: 40px;
+  border-radius: 20px;
+  width: 380px;
+  
+  color: #fff;
+  
+  transform: scale(1);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  position: relative;
+  z-index: 10;
+}
+
+.modern-login-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 
+    0 35px 60px -15px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.modern-login-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+.modern-login-header h2 {
+  font-size: 28px;
+  color: #fff;
+  font-weight: 700;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+.modern-login-header p {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+}
+
+/* Form Styles */
+.layui-input {
+  height: 48px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  color: #333;
+  transition: all 0.3s;
+}
+.layui-input::placeholder {
+  color: #94a3b8;
+}
+.layui-input:focus {
+  background: #fff;
+  border-color: #818cf8;
+  box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.1);
+}
+
+.layui-input-prefix i {
+  color: #64748b;
+}
+
+.login-btn {
+  height: 48px;
+  line-height: 48px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 12px;
+  background: #fff;
+  color: #1a1f35;
+  border: none;
+  margin-top: 20px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s;
+}
+.login-btn:hover {
+  background: #f8fafc;
+  color: #4e54c8;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.copyright-text {
+  text-align: center; 
+  color: rgba(0, 0, 0, 0.4); 
+  font-size: 12px;
+  margin-top: 24px;
+  font-weight: 500;
+}
+
+/* Dashboard Banner - New Creation Journey */
+.creation-journey-card {
+  background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+  border-radius: 20px;
+  padding: 60px 40px;
+  text-align: center;
+  margin-bottom: 30px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+}
+
+.creation-journey-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 50% -20%, rgba(216, 180, 254, 0.2), transparent 70%);
+  pointer-events: none;
+}
+
+.creation-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(8px);
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  color: #8b5cf6;
+  font-weight: 500;
+  margin-bottom: 24px;
+}
+
+.creation-title {
+  font-size: 48px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  background: linear-gradient(to bottom, #fff 0%, #f3e8ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent; /* Fallback */
+  color: #fff; /* Actual white text as requested in image, but let's try gradient text first or just white */
+}
+/* User image shows WHITE text on light purple background. */
+.creation-title {
+  font-size: 56px;
+  font-weight: 900;
+  color: #fff; /* Pure white */
+  margin-bottom: 24px;
+  letter-spacing: 4px;
+}
+
+.creation-desc {
+  max-width: 600px;
+  margin: 0 auto 40px;
+  color: #a78bfa; /* Lighter purple for text on light bg? No, image is white text on purple gradient */ 
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 16px;
+  line-height: 1.6;
+}
+/* Re-analyzing image: Background is light purple/blue gradient. Text is White. */
+.creation-journey-card {
+  background: linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%); /* Matching the soft purple-blue gradient */
+  border-radius: 24px;
+  padding: 80px 40px;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 10px 25px rgba(142, 197, 252, 0.25);
+}
+
+.creation-title {
+  font-size: 64px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+}
+
+.creation-desc {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 16px;
+  max-width: 700px;
+  margin: 0 auto 48px;
+  line-height: 1.8;
+}
+
+.creation-actions {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.btn-create-new {
+  background: #fff;
+  color: #4e54c8;
+  padding: 12px 32px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 16px;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+.btn-create-new:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+  color: #4e54c8;
+}
+
+.btn-browse-works {
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  padding: 12px 32px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s;
+}
+.btn-browse-works:hover {
+  background: rgba(255, 255, 255, 0.4);
+  color: #fff;
+  transform: translateY(-2px);
+}
+/* Ensure black text in login inputs */
+.modern-login-box .layui-input {
+    color: #000 !important;
+    background-color: #fff !important;
+}

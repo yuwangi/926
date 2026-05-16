@@ -1,0 +1,66 @@
+{extend name="layout/popup" /}
+
+{block name="content"}
+<div style="padding: 20px;">
+    <div id="permTree"></div>
+    <div style="margin-top: 20px; text-align: center;">
+        <button class="layui-btn" id="btnSave">保存权限</button>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script>
+layui.use(['tree', 'layer'], function(){
+    var tree = layui.tree;
+    var layer = layui.layer;
+    var $ = layui.$;
+    var roleId = '{$role_id}'; // Need to pass from controller view
+    
+    // Load tree data
+    $.get('/api/role/permissions', function(res){
+        if(res.code === 0){
+            tree.render({
+                elem: '#permTree',
+                data: res.data,
+                showCheckbox: true,
+                id: 'demoId'
+            });
+            
+            // Load checked
+            $.get('/api/role/role-permissions', {role_id: roleId}, function(res2){
+                if(res2.code === 0){
+                    tree.setChecked('demoId', res2.data);
+                }
+            });
+        }
+    });
+    
+    $('#btnSave').on('click', function(){
+        var checkedData = tree.getChecked('demoId'); // This gets object structure
+        // Need to flatten to IDs
+        var ids = [];
+        function getIds(list){
+            layui.each(list, function(index, item){
+                ids.push(item.id);
+                if(item.children){
+                    getIds(item.children);
+                }
+            });
+        }
+        getIds(checkedData);
+        
+        $.post('/api/role/save-perms', {role_id: roleId, permission_ids: ids}, function(res){
+            if(res.code === 0){
+                layer.msg('权限保存成功', {icon: 1}, function(){
+                    var index = parent.layer.getFrameIndex(window.name);
+                    parent.layer.close(index);
+                });
+            } else {
+                layer.msg(res.msg, {icon: 2});
+            }
+        });
+    });
+});
+</script>
+{/block}

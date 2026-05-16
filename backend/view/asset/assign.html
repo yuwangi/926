@@ -1,0 +1,79 @@
+{extend name="layout/popup" /}
+
+{block name="content"}
+<div class="layui-card">
+    <div class="layui-card-body">
+        <form class="layui-form" lay-filter="assignForm" style="padding: 20px;">
+            <input type="hidden" name="asset_id" value="{$Request.param.id}">
+            
+            <div class="layui-form-item">
+                <label class="layui-form-label">选择部门</label>
+                <div class="layui-input-block">
+                    <select name="department_id" lay-filter="dept">
+                        <option value="">请选择部门</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="layui-form-item">
+                <label class="layui-form-label">选择用户</label>
+                <div class="layui-input-block">
+                    <select name="user_id" id="user_id">
+                        <option value="">请选择用户</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="layui-form-item">
+                <label class="layui-form-label">备注</label>
+                <div class="layui-input-block">
+                    <textarea name="remark" placeholder="请输入备注" class="layui-textarea"></textarea>
+                </div>
+            </div>
+            
+            <div class="layui-form-item text-center">
+                <button class="layui-btn" lay-submit lay-filter="save">确认分配</button>
+            </div>
+        </form>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script>
+layui.use(['form', 'layer'], function(){
+    var form = layui.form;
+    var layer = layui.layer;
+    var $ = layui.$;
+    
+    // Load departments
+    $.get('/api/common/departments', function(res){
+        if(res.data){
+            layui.each(res.data, function(index, item){
+                $('select[name="department_id"]').append(new Option(item.dept_name, item.id));
+            });
+            form.render('select');
+        }
+    });
+
+    // Load users when dept changes (mock logic for now or implement user list API)
+    // For simplicity, just load all users or mock it.
+    // Ideally need /api/common/users?dept_id=...
+    
+    form.on('submit(save)', function(data){
+        $.post('/api/asset/assign', data.field, function(res){
+            if(res.code === 0){
+                layer.msg('分配成功', {icon: 1}, function(){
+                    var index = parent.layer.getFrameIndex(window.name);
+                    parent.layer.close(index);
+                    parent.layui.table.reload('assetTable');
+                });
+            } else {
+                layer.msg(res.msg, {icon: 2});
+            }
+        });
+        return false;
+    });
+});
+</script>
+{/block}

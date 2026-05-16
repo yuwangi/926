@@ -1,0 +1,127 @@
+{extend name="layout/layout" /}
+
+{block name="content"}
+<div class="layui-card">
+    <div class="layui-card-header">角色管理</div>
+    <div class="layui-card-body">
+        <div style="padding-bottom: 10px;">
+            <button class="layui-btn layui-btn-sm" id="btnAdd">新增角色</button>
+        </div>
+        <table id="roleTable" lay-filter="roleTable"></table>
+        
+        <script type="text/html" id="barDemo">
+            <a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
+            <a class="layui-btn layui-btn-warm layui-btn-xs" lay-event="perm">权限</a>
+            <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+        </script>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script>
+layui.use(['table', 'form', 'layer'], function(){
+    var table = layui.table;
+    var form = layui.form;
+    var layer = layui.layer;
+    var $ = layui.$;
+    
+    table.render({
+        elem: '#roleTable',
+        url: '/api/role/list',
+        page: true,
+        cols: [[
+            {field: 'id', title: 'ID', width: 80, sort: true},
+            {field: 'role_name', title: '角色名称', width: 150},
+            {field: 'role_code', title: '角色标识', width: 150},
+            {field: 'remark', title: '备注'},
+            {field: 'create_time', title: '创建时间', width: 160},
+            {fixed: 'right', title: '操作', width: 200, toolbar: '#barDemo'}
+        ]]
+    });
+    
+    $('#btnAdd').on('click', function(){
+        openForm();
+    });
+    
+    table.on('tool(roleTable)', function(obj){
+        var data = obj.data;
+        if(obj.event === 'del'){
+            layer.confirm('确定删除该角色吗?', function(index){
+                $.post('/api/role/delete', {id: data.id}, function(res){
+                    if(res.code === 0){
+                        layer.msg('删除成功');
+                        obj.del();
+                    } else {
+                        layer.msg(res.msg, {icon: 2});
+                    }
+                });
+                layer.close(index);
+            });
+        } else if(obj.event === 'edit'){
+            openForm(data);
+        } else if(obj.event === 'perm'){
+            layer.open({
+                type: 2,
+                title: '分配权限 - ' + data.role_name,
+                content: '/role/perms?id=' + data.id, // need route
+                area: ['400px', '500px']
+            });
+        }
+    });
+    
+    function openForm(data){
+        layer.open({
+            type: 1,
+            title: (data ? '编辑' : '新增') + '角色',
+            area: ['500px', '350px'],
+            content: $('#formTpl').html(),
+            success: function(layero, index){
+                if(data){
+                    form.val('roleForm', data);
+                }
+                form.on('submit(save)', function(d){
+                    $.post('/api/role/save', d.field, function(res){
+                        if(res.code === 0){
+                            layer.msg('保存成功');
+                            layer.close(index);
+                            table.reload('roleTable');
+                        } else {
+                            layer.msg(res.msg, {icon: 2});
+                        }
+                    });
+                    return false;
+                });
+            }
+        });
+    }
+});
+</script>
+
+<script type="text/html" id="formTpl">
+    <form class="layui-form" lay-filter="roleForm" style="padding: 20px;">
+        <input type="hidden" name="id">
+        <div class="layui-form-item">
+            <label class="layui-form-label">角色名称</label>
+            <div class="layui-input-block">
+                <input type="text" name="role_name" required lay-verify="required" placeholder="请输入角色名称" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">角色标识</label>
+            <div class="layui-input-block">
+                <input type="text" name="role_code" required lay-verify="required" placeholder="如: dept_admin" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">备注</label>
+            <div class="layui-input-block">
+                <textarea name="remark" placeholder="请输入备注" class="layui-textarea"></textarea>
+            </div>
+        </div>
+        <div class="layui-form-item text-center">
+            <button class="layui-btn" lay-submit lay-filter="save">保存</button>
+        </div>
+    </form>
+</script>
+{/block}

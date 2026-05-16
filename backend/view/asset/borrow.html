@@ -1,0 +1,80 @@
+{extend name="layout/popup" /}
+
+{block name="content"}
+<div class="layui-card">
+    <div class="layui-card-body">
+        <form class="layui-form" lay-filter="borrowForm" style="padding: 20px;">
+            <input type="hidden" name="asset_id" value="{$Request.param.id}">
+            
+            <div class="layui-form-item">
+                <label class="layui-form-label">借用人</label>
+                <div class="layui-input-block">
+                    <select name="user_id" id="user_id" lay-search>
+                        <option value="">请搜索或选择借用人</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="layui-form-item">
+                <label class="layui-form-label">预计归还</label>
+                <div class="layui-input-block">
+                    <input type="text" name="expect_return_time" id="expect_return_time" class="layui-input" placeholder="请选择时间">
+                </div>
+            </div>
+            
+            <div class="layui-form-item">
+                <label class="layui-form-label">备注</label>
+                <div class="layui-input-block">
+                    <textarea name="remark" placeholder="借用用途等备注" class="layui-textarea"></textarea>
+                </div>
+            </div>
+            
+            <div class="layui-form-item text-center">
+                <button class="layui-btn" lay-submit lay-filter="save">确认借用</button>
+            </div>
+        </form>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script>
+layui.use(['form', 'laydate', 'layer'], function(){
+    var form = layui.form;
+    var laydate = layui.laydate;
+    var layer = layui.layer;
+    var $ = layui.$;
+    
+    laydate.render({
+        elem: '#expect_return_time',
+        type: 'datetime'
+    });
+    
+    // Load users (mock or real API)
+    // In real scenario, better to use a search API or load all if small number
+    $.post('/api/user/list', {limit: 100}, function(res){
+         if(res.code === 0 && res.data){
+             layui.each(res.data, function(index, item){
+                 $('#user_id').append(new Option(item.realname + '(' + item.username + ')', item.id));
+             });
+             form.render('select');
+         }
+    });
+
+    form.on('submit(save)', function(data){
+        $.post('/api/asset/borrow', data.field, function(res){
+            if(res.code === 0){
+                layer.msg('借用成功', {icon: 1}, function(){
+                    var index = parent.layer.getFrameIndex(window.name);
+                    parent.layer.close(index);
+                    parent.layui.table.reload('assetTable');
+                });
+            } else {
+                layer.msg(res.msg, {icon: 2});
+            }
+        });
+        return false;
+    });
+});
+</script>
+{/block}

@@ -1,0 +1,139 @@
+{extend name="layout/layout" /}
+
+{block name="content"}
+<div class="layui-card">
+    <div class="layui-card-header">部门管理</div>
+    <div class="layui-card-body">
+         <div style="padding-bottom: 10px;">
+            <button class="layui-btn layui-btn-sm" id="btnAdd">新增部门</button>
+        </div>
+        <table id="deptTable" lay-filter="deptTable"></table>
+        
+        <script type="text/html" id="barDemo">
+            <a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
+            <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+        </script>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script>
+layui.use(['table', 'form', 'layer'], function(){
+    var table = layui.table;
+    var form = layui.form;
+    var layer = layui.layer;
+    var $ = layui.$;
+    
+    // Department is tree table ideally. But simple table for now since Service returns list.
+    // If list has hierarchy, need proper tree table or just list with indentation.
+    // Service returns all.
+    
+    table.render({
+        elem: '#deptTable',
+        url: '/api/department/list',
+        page: false,
+        cols: [[
+            {field: 'id', title: 'ID', width: 80, sort: true},
+            {field: 'dept_name', title: '部门名称', width: 200},
+            {field: 'parent_id', title: '父级ID', width: 100},
+             {field: 'sort', title: '排序', width: 80},
+            {field: 'create_time', title: '创建时间', width: 160},
+            {fixed: 'right', title: '操作', width: 150, toolbar: '#barDemo'}
+        ]]
+    });
+    
+     $('#btnAdd').on('click', function(){
+        openForm();
+    });
+    
+    table.on('tool(deptTable)', function(obj){
+        var data = obj.data;
+        if(obj.event === 'del'){
+            layer.confirm('确定删除该部门吗?', function(index){
+                $.post('/api/department/delete', {id: data.id}, function(res){
+                    if(res.code === 0){
+                        layer.msg('删除成功');
+                        obj.del();
+                    } else {
+                        layer.msg(res.msg, {icon: 2});
+                    }
+                });
+                layer.close(index);
+            });
+        } else if(obj.event === 'edit'){
+            openForm(data);
+        }
+    });
+    
+    function openForm(data){
+         layer.open({
+            type: 1,
+            title: (data ? '编辑' : '新增') + '部门',
+             area: ['500px', '300px'],
+            content: $('#formTpl').html(),
+            success: function(layero, index){
+                 // Load Parents? Or just text input for ID for now. 
+                 // Simple implementation: Dropdown for parent
+                 $.get('/api/department/list', function(res){
+                     var opts = '<option value="0">顶级部门</option>';
+                     layui.each(res.data, function(i, item){
+                         if(!data || item.id != data.id){ // Prevent selecting self as parent
+                             opts += '<option value="'+item.id+'">'+item.dept_name+'</option>';
+                         }
+                     });
+                     layero.find('select[name="parent_id"]').html(opts);
+                     if(data && data.parent_id){
+                         layero.find('select[name="parent_id"]').val(data.parent_id);
+                     }
+                     form.render('select');
+                 });
+                 
+                if(data){
+                    form.val('deptForm', data);
+                }
+                form.on('submit(save)', function(d){
+                    $.post('/api/department/save', d.field, function(res){
+                        if(res.code === 0){
+                            layer.msg('保存成功');
+                            layer.close(index);
+                            table.reload('deptTable');
+                        } else {
+                            layer.msg(res.msg, {icon: 2});
+                        }
+                    });
+                    return false;
+                });
+            }
+        });
+    }
+});
+</script>
+
+<script type="text/html" id="formTpl">
+    <form class="layui-form" lay-filter="deptForm" style="padding: 20px;">
+        <input type="hidden" name="id">
+        <div class="layui-form-item">
+            <label class="layui-form-label">部门名称</label>
+            <div class="layui-input-block">
+                <input type="text" name="dept_name" required lay-verify="required" placeholder="请输入名称" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">上级部门</label>
+            <div class="layui-input-block">
+                <select name="parent_id"></select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">排序</label>
+            <div class="layui-input-block">
+                <input type="number" name="sort" value="0" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item text-center">
+            <button class="layui-btn" lay-submit lay-filter="save">保存</button>
+        </div>
+    </form>
+</script>
+{/block}

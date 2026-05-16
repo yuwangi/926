@@ -1,0 +1,114 @@
+{extend name="layout/layout" /}
+
+{block name="content"}
+<div class="layui-row layui-col-space15">
+    <div class="layui-col-md6">
+        <div class="layui-card">
+            <div class="layui-card-header">部门资产占比</div>
+            <div class="layui-card-body">
+                <div id="deptChart" style="width: 100%;height:300px;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="layui-col-md6">
+        <div class="layui-card">
+            <div class="layui-card-header">资产状态分布</div>
+            <div class="layui-card-body">
+                <div id="statusChart" style="width: 100%;height:300px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="layui-row layui-col-space15">
+    <div class="layui-col-md6">
+        <div class="layui-card">
+            <div class="layui-card-header">资产分类统计</div>
+            <div class="layui-card-body">
+                <div id="typeChart" style="width: 100%;height:300px;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="layui-col-md6">
+        <div class="layui-card">
+            <div class="layui-card-header">近30日资产新增趋势</div>
+            <div class="layui-card-body">
+                <div id="trendChart" style="width: 100%;height:300px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script>
+layui.use(['layer'], function(){
+    var layer = layui.layer;
+    var $ = layui.$;
+    
+    // Dept Chart
+    var deptChart = echarts.init(document.getElementById('deptChart'));
+    $.get('/api/dashboard/dept-stats', function(res){
+        if(res.code === 0){
+            deptChart.setOption({
+                tooltip: {trigger: 'item'},
+                series: [{
+                    type: 'pie',
+                    radius: '50%',
+                    data: res.data
+                }]
+            });
+        }
+    });
+    
+    // Status Chart
+    var statusChart = echarts.init(document.getElementById('statusChart'));
+    $.get('/api/dashboard/status-stats', function(res){
+        if(res.code === 0){
+            statusChart.setOption({
+                tooltip: {trigger: 'item'},
+                series: [{
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    data: res.data
+                }]
+            });
+        }
+
+    });
+
+    // Type Chart
+    var typeChart = echarts.init(document.getElementById('typeChart'));
+    $.get('/api/dashboard/type-stats', function(res){
+        if(res.code === 0){
+            typeChart.setOption({
+                tooltip: {trigger: 'item'},
+                series: [{
+                    type: 'pie',
+                    radius: '50%',
+                    data: res.data
+                }]
+            });
+        }
+    });
+
+    // Trend Chart
+    var trendChart = echarts.init(document.getElementById('trendChart'));
+    $.get('/api/dashboard/trend', function(res){
+        if(res.code === 0){
+            var dates = res.data.map(item => item.date);
+            var counts = res.data.map(item => item.count);
+            trendChart.setOption({
+                tooltip: {trigger: 'axis'},
+                xAxis: {type: 'category', data: dates},
+                yAxis: {type: 'value'},
+                series: [{
+                    data: counts,
+                    type: 'line',
+                    smooth: true
+                }]
+            });
+        }
+    });
+});
+</script>
+{/block}

@@ -1,0 +1,59 @@
+{extend name="layout/layout" /}
+
+{block name="content"}
+<div class="layui-card">
+    <div class="layui-card-header">操作日志</div>
+    <div class="layui-card-body">
+        <form class="layui-form layui-form-pane" style="margin-bottom: 20px;">
+            <div class="layui-form-item">
+                <div class="layui-inline">
+                    <label class="layui-form-label">类型/对象</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="keyword" placeholder="操作类型或对象" class="layui-input">
+                    </div>
+                </div>
+                 <div class="layui-inline">
+                    <button class="layui-btn" lay-submit lay-filter="search">搜索</button>
+                    <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+                </div>
+            </div>
+        </form>
+        
+        <table id="logTable" lay-filter="logTable"></table>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script>
+layui.use(['table', 'form'], function(){
+    var table = layui.table;
+    var form = layui.form;
+    
+    table.render({
+        elem: '#logTable',
+        url: '/api/log/list',
+        page: true,
+        cols: [[
+            {field: 'id', title: 'ID', width: 80, sort: true},
+            {field: 'user', title: '操作人', width: 120, templet: function(d){ return d.user ? d.user.realname : (d.user_id==0?'系统':'未知'); }},
+            {field: 'operation_type', title: '操作类型', width: 120},
+            {field: 'operation_object', title: '操作对象', width: 250},
+            {field: 'operation_result', title: '结果', width: 80, templet: function(d){
+                return d.operation_result == 1 ? '<span class="layui-badge layui-bg-green">成功</span>' : '<span class="layui-badge layui-bg-red">失败</span>';
+            }},
+            {field: 'ip_address', title: 'IP', width: 140},
+            {field: 'create_time', title: '操作时间', width: 160}
+        ]]
+    });
+    
+    form.on('submit(search)', function(data){
+        table.reload('logTable', {
+            where: data.field,
+            page: {curr: 1}
+        });
+        return false;
+    });
+});
+</script>
+{/block}

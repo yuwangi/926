@@ -1,0 +1,74 @@
+{extend name="layout/layout" /}
+
+{block name="content"}
+<div class="layui-card">
+    <div class="layui-card-header">系统配置</div>
+    <div class="layui-card-body">
+        <form class="layui-form" lay-filter="configForm" style="padding: 20px; max-width: 600px;">
+            <!-- Render dynamically or hardcode known configs? Hardcode is safer for type handling if keys known -->
+            <!-- But Service creates config if not exists? No, service updates if exists. Init.sql has defaults. -->
+            
+            <div class="layui-form-item">
+                <label class="layui-form-label">借用提醒(天)</label>
+                <div class="layui-input-block">
+                    <input type="number" name="borrow_remind_days" placeholder="请输入天数" class="layui-input">
+                    <div class="layui-form-mid layui-word-aux">借用资产到期前多少天发送提醒</div>
+                </div>
+            </div>
+            
+            <div class="layui-form-item">
+                <label class="layui-form-label">日志保留(天)</label>
+                <div class="layui-input-block">
+                    <input type="number" name="log_retention_days" placeholder="请输入天数" class="layui-input">
+                </div>
+            </div>
+            
+             <div class="layui-form-item">
+                <label class="layui-form-label">默认密码</label>
+                <div class="layui-input-block">
+                    <input type="text" name="default_password" placeholder="重置用户时的默认密码" class="layui-input">
+                </div>
+            </div>
+            
+            <div class="layui-form-item">
+                <div class="layui-input-block">
+                    <button class="layui-btn" lay-submit lay-filter="save">保存配置</button>
+                    <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script>
+layui.use(['form', 'layer'], function(){
+    var form = layui.form;
+    var layer = layui.layer;
+    var $ = layui.$;
+    
+    // Load config
+    $.get('/api/system/config', function(res){
+        if(res.code === 0){
+            var data = {};
+            layui.each(res.data, function(index, item){
+                data[item.config_key] = item.config_value;
+            });
+            form.val('configForm', data);
+        }
+    });
+    
+    form.on('submit(save)', function(data){
+        $.post('/api/system/save-config', data.field, function(res){
+            if(res.code === 0){
+                layer.msg('配置已保存', {icon: 1});
+            } else {
+                layer.msg(res.msg, {icon: 2});
+            }
+        });
+        return false;
+    });
+});
+</script>
+{/block}

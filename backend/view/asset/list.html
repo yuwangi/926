@@ -1,0 +1,162 @@
+{extend name="layout/layout" /}
+
+{block name="content"}
+<div class="layui-card">
+    <div class="layui-card-header">资产列表</div>
+    <div class="layui-card-body">
+        <form class="layui-form layui-form-pane" style="margin-bottom: 20px;">
+            <div class="layui-form-item">
+                <div class="layui-inline">
+                    <label class="layui-form-label">资产编号</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="asset_no" placeholder="请输入" class="layui-input">
+                    </div>
+                </div>
+                <!-- More filters can be added here -->
+                <div class="layui-inline">
+                    <button class="layui-btn" lay-submit lay-filter="search">搜索</button>
+                    <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+                </div>
+            </div>
+        </form>
+        
+        <table id="assetTable" lay-filter="assetTable"></table>
+        
+        <script type="text/html" id="toolbarDemo">
+            <div class="layui-btn-container">
+                <button class="layui-btn layui-btn-sm" lay-event="add">新增资产</button>
+            </div>
+        </script>
+        
+        <script type="text/html" id="barDemo">
+            <a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
+            <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+            
+            {{#  if(d.status_id == 1){ }}
+                <a class="layui-btn layui-btn-normal layui-btn-xs" lay-event="assign">分配</a>
+                <a class="layui-btn layui-btn-warm layui-btn-xs" lay-event="borrow">借用</a>
+            {{#  } }}
+            
+            {{#  if(d.status_id == 2){ }}
+                <a class="layui-btn layui-btn-primary layui-btn-xs" lay-event="recover">退回</a>
+            {{#  } }}
+            
+            {{#  if(d.status_id == 3){ }}
+                <a class="layui-btn layui-btn-primary layui-btn-xs" lay-event="return">归还</a>
+            {{#  } }}
+        </script>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script>
+layui.use(['table', 'form', 'layer'], function(){
+    var table = layui.table;
+    var form = layui.form;
+    var layer = layui.layer;
+    var $ = layui.$;
+    
+    table.render({
+        elem: '#assetTable',
+        url: '/api/asset/list',
+        toolbar: '#toolbarDemo',
+        page: true,
+        cols: [[
+            {field: 'asset_no', title: '资产编号', width: 180},
+            {field: 'asset_name', title: '资产名称', width: 200},
+            {field: 'type', title: '类型', width: 120, templet: function(d){ return d.type ? d.type.type_name : ''; }},
+            {field: 'status', title: '状态', width: 100, templet: function(d){
+                var color = d.status ? d.status.color : 'gray';
+                var name = d.status ? d.status.status_name : '';
+                return '<span class="layui-badge layui-bg-' + color + '">' + name + '</span>';
+            }},
+            {field: 'department', title: '所属部门', width: 150, templet: function(d){ return d.department ? d.department.dept_name : ''; }},
+            {field: 'user', title: '使用人', width: 120, templet: function(d){ return d.user ? d.user.realname : ''; }},
+            {fixed: 'right', title: '操作', width: 250, toolbar: '#barDemo'}
+        ]]
+    });
+    
+    // Search
+    form.on('submit(search)', function(data){
+        table.reload('assetTable', {
+            where: data.field,
+            page: {curr: 1}
+        });
+        return false;
+    });
+    
+    // Toolbar
+    table.on('toolbar(assetTable)', function(obj){
+        if(obj.event === 'add'){
+            window.location.href = '/asset/add';
+        }
+    });
+    
+    // Tool
+    table.on('tool(assetTable)', function(obj){
+        var data = obj.data;
+        if(obj.event === 'edit'){
+            window.location.href = '/asset/add?id=' + data.id;
+        } else if(obj.event === 'del'){
+            layer.confirm('确定删除该资产吗?', function(index){
+                $.post('/api/asset/delete', {id: data.id}, function(res){
+                    if(res.code === 0){
+                        layer.msg('删除成功');
+                        obj.del();
+                    } else {
+                        layer.msg(res.msg, {icon: 2});
+                    }
+                });
+                layer.close(index);
+            });
+        } else if(obj.event === 'assign'){
+            layer.open({
+                type: 2,
+                title: '资产分配',
+                content: '/asset/assign?id=' + data.id,
+                area: ['500px', '400px'],
+                end: function(){
+                    table.reload('assetTable');
+                }
+            });
+        } else if(obj.event === 'borrow'){
+            layer.open({
+                type: 2,
+                title: '资产借用',
+                content: '/asset/borrow?id=' + data.id,
+                area: ['500px', '450px'],
+                end: function(){
+                    table.reload('assetTable');
+                }
+            });
+        } else if(obj.event === 'return'){
+            layer.prompt({title: '请输入归还备注', formType: 2}, function(value, index){
+                $.post('/api/asset/return', {asset_id: data.id, remark: value}, function(res){
+                     if(res.code === 0){
+                        layer.msg('归还成功');
+                        table.reload('assetTable');
+                    } else {
+                        layer.msg(res.msg, {icon: 2});
+                    }
+                });
+                layer.close(index);
+            });
+        } else if(obj.event === 'recover'){
+            layer.confirm('确定要退回该资产吗（将变更为闲置状态）?', function(index){
+                $.post('/api/asset/recover', {asset_id: data.id}, function(res){
+                     if(res.code === 0){
+                        layer.msg('退回成功');
+                        table.reload('assetTable');
+                    } else {
+                        layer.msg(res.msg, {icon: 2});
+                    }
+                });
+                layer.close(index);
+            });
+        }
+    });
+});
+
+</script>
+{/block}
